@@ -29,9 +29,11 @@ export function Header() {
   }
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    // Lock scrolling on <html>, not <body>: overflow on body breaks the sticky header.
+    const root = document.documentElement;
+    root.style.overflow = open ? "hidden" : "";
     return () => {
-      document.body.style.overflow = "";
+      root.style.overflow = "";
     };
   }, [open]);
 
@@ -55,9 +57,11 @@ export function Header() {
 
       <header
         className={`sticky top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-500 ${
-          scrolled || open
-            ? "bg-rice-100/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md"
-            : "bg-rice-100"
+          open
+            ? "bg-rice-100 shadow-[0_1px_0_var(--color-line)]"
+            : scrolled
+              ? "bg-rice-100/90 shadow-[0_1px_0_var(--color-line)] backdrop-blur-md"
+              : "bg-rice-100"
         }`}
       >
         <div className="container-page flex h-[76px] items-center justify-between gap-6">
@@ -112,7 +116,7 @@ export function Header() {
         <div
           id="mobile-menu"
           hidden={!open}
-          className="paper-dark fixed inset-x-0 top-[76px] bottom-0 overflow-y-auto text-rice-100 lg:hidden"
+          className="paper-dark absolute inset-x-0 top-full h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain text-rice-100 lg:hidden"
         >
           <nav aria-label="Mobile" className="container-page flex flex-col py-6">
             {nav.map((item, i) => (
